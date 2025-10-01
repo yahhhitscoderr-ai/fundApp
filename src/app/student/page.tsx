@@ -79,7 +79,7 @@ export default function StudentPage() {
   }
 
   return (
-    <div className="container mx-auto max-w-2xl py-8 px-4">
+    <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="absolute top-2 left-4">
         <Button variant="ghost" size="icon" asChild>
           <Link href="/">
@@ -89,96 +89,100 @@ export default function StudentPage() {
         </Button>
       </div>
 
-      <PageHeader
-        title="Student Mode"
-        description="Manage your student information and generate your payment QR code."
-      />
+      <main className="flex-1 flex flex-col items-center justify-center p-4 text-center">
+        <div className="w-full max-w-md">
+          <PageHeader
+            title="Student Mode"
+            description="Manage your student information and generate your payment QR code."
+          />
 
-      <Card className="mt-8">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <User className="w-6 h-6" /> Your Information
-              </CardTitle>
-              <CardDescription>
-                This information will be encoded in your QR code. It is saved locally on your device.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Full Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g. Juan Dela Cruz" {...field} disabled={!isEditing} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="id"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Student ID</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g. 2024-12345" {...field} disabled={!isEditing} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-            <CardFooter className="flex justify-end gap-2">
-              {isEditing ? (
-                <Button type="submit">
-                  <Save className="mr-2 h-4 w-4" /> Save
-                </Button>
-              ) : (
-                <Button type="button" variant="outline" onClick={() => setIsEditing(true)}>
-                  <Edit className="mr-2 h-4 w-4" /> Edit
-                </Button>
-              )}
-            </CardFooter>
-          </form>
-        </Form>
-      </Card>
+          <Card className="mt-8 text-left">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)}>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <User className="w-6 h-6" /> Your Information
+                  </CardTitle>
+                  <CardDescription>
+                    This information is saved locally on your device.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Full Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. Juan Dela Cruz" {...field} disabled={!isEditing} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="id"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Student ID</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. 2024-12345" {...field} disabled={!isEditing} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+                <CardFooter className="flex justify-end gap-2">
+                  {isEditing ? (
+                    <Button type="submit">
+                      <Save className="mr-2 h-4 w-4" /> Save
+                    </Button>
+                  ) : (
+                    <Button type="button" variant="outline" onClick={() => setIsEditing(true)}>
+                      <Edit className="mr-2 h-4 w-4" /> Edit
+                    </Button>
+                  )}
+                </CardFooter>
+              </form>
+            </Form>
+          </Card>
 
-      {studentInfo && !isEditing && (
-        <div className="mt-8">
-          <Dialog open={isQrDialogOpen} onOpenChange={setIsQrDialogOpen}>
-            <DialogTrigger asChild>
-              <Button size="lg" className="w-full text-lg h-14">
-                <QrCode className="mr-2 h-6 w-6" /> Generate QR Code
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-md p-4">
-              <DialogHeader>
-                <DialogTitle>Your Payment QR Code</DialogTitle>
-                <DialogDescription>
-                  Let the treasurer scan this code to record your payment. This is your permanent QR code.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="mt-4 flex justify-center p-4 bg-white rounded-lg">
-                {qrUrl && <Image ref={qrImageRef} src={qrUrl} alt="Student QR Code" width={250} height={250} crossOrigin="anonymous" />}
-              </div>
-              <div className="text-center mt-2">
-                <p className="font-bold">{studentInfo.name}</p>
-                <p className="text-sm text-muted-foreground">{studentInfo.id}</p>
-              </div>
-               <div className="mt-4">
-                <Button onClick={handleDownload} className="w-full">
-                  <Download className="mr-2 h-4 w-4" /> Download QR Code
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
+          {studentInfo && !isEditing && (
+            <div className="mt-6 w-full">
+              <Dialog open={isQrDialogOpen} onOpenChange={setIsQrDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button size="lg" className="w-full text-lg h-14">
+                    <QrCode className="mr-2 h-6 w-6" /> Show QR Code
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md p-4">
+                  <DialogHeader>
+                    <DialogTitle>Your Payment QR Code</DialogTitle>
+                    <DialogDescription>
+                      Let the treasurer scan this code to record your payment.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="mt-4 flex justify-center p-4 bg-white rounded-lg">
+                    {qrUrl && <Image ref={qrImageRef} src={qrUrl} alt="Student QR Code" width={250} height={250} crossOrigin="anonymous" />}
+                  </div>
+                  <div className="text-center mt-2">
+                    <p className="font-bold">{studentInfo.name}</p>
+                    <p className="text-sm text-muted-foreground">{studentInfo.id}</p>
+                  </div>
+                   <div className="mt-4">
+                    <Button onClick={handleDownload} className="w-full">
+                      <Download className="mr-2 h-4 w-4" /> Download QR
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
+          )}
         </div>
-      )}
+      </main>
     </div>
   );
 }
