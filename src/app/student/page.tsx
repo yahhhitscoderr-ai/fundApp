@@ -84,8 +84,8 @@ export default function StudentPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
-       <main className="flex-1 flex flex-col items-center justify-start p-4 w-full">
+    <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900 justify-center">
+       <main className="flex-1 flex flex-col items-center p-4 w-full">
         <div className="w-full max-w-md">
           <div className="flex items-center mb-4">
             <Button variant="ghost" size="icon" asChild>
@@ -162,7 +162,7 @@ export default function StudentPage() {
                     <QrCode className="mr-2 h-6 w-6" /> Show QR Code
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="p-0 max-w-xs w-full aspect-square rounded-full flex items-center justify-center">
+                <DialogContent className="p-0 max-w-xs w-full sm:rounded-2xl">
                     <div className="p-6 text-center">
                         <DialogHeader className="mb-2">
                             <DialogTitle className="text-xl font-bold">Your QR Code</DialogTitle>
@@ -187,4 +187,3 @@ export default function StudentPage() {
     </div>
   );
 }
-
