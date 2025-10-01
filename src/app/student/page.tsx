@@ -17,6 +17,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { PageHeader } from '@/components/page-header';
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
 
 const studentSchema = z.object({
   name: z.string().min(1, { message: 'Full name is required.' }),
@@ -29,20 +30,15 @@ const qrCodeSchema = z.object({
 
 export default function StudentPage() {
   const [studentInfo, setStudentInfo] = useLocalStorage<Student | null>('student-info', null);
-  const [isEditing, setIsEditing] = useState(!studentInfo);
   const [isQrDialogOpen, setIsQrDialogOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const [qrUrl, setQrUrl] = useState('');
   const [currentAmount, setCurrentAmount] = useState<number | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     setIsClient(true);
-    if (studentInfo) {
-      setIsEditing(false);
-    } else {
-      setIsEditing(true);
-    }
-  }, [studentInfo]);
+  }, []);
 
   const form = useForm<z.infer<typeof studentSchema>>({
     resolver: zodResolver(studentSchema),
@@ -62,11 +58,21 @@ export default function StudentPage() {
 
   const onSubmit: SubmitHandler<z.infer<typeof studentSchema>> = (data) => {
     setStudentInfo(data);
-    setIsEditing(false);
+    toast({
+        title: "Information Saved",
+        description: "Your student details have been updated.",
+    })
   };
 
   const handleGenerateQr: SubmitHandler<z.infer<typeof qrCodeSchema>> = (data) => {
-    if (!studentInfo) return;
+    if (!studentInfo || !studentInfo.name || !studentInfo.id) {
+       toast({
+        variant: 'destructive',
+        title: 'Information Missing',
+        description: 'Please save your name and student ID before generating a QR code.',
+      });
+      return;
+    }
     const amount = data.amount;
     setCurrentAmount(amount);
     const qrData = encodeURIComponent(JSON.stringify({ 
@@ -147,7 +153,7 @@ export default function StudentPage() {
                       <FormItem>
                         <FormLabel>Full Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g. Juan Dela Cruz" {...field} disabled={!isEditing} />
+                          <Input placeholder="e.g. Juan Dela Cruz" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -160,7 +166,7 @@ export default function StudentPage() {
                       <FormItem>
                         <FormLabel>Student ID</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g. 2024-12345" {...field} disabled={!isEditing} />
+                          <Input placeholder="e.g. 2024-12345" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -168,26 +174,15 @@ export default function StudentPage() {
                   />
                 </CardContent>
                 <CardFooter className="flex justify-end gap-2">
-                  {isEditing ? (
-                    <Button type="submit">
-                      <Save className="mr-2 h-4 w-4" /> Save
+                   <Button type="submit">
+                      <Save className="mr-2 h-4 w-4" /> Save Changes
                     </Button>
-                  ) : (
-                    <Button 
-                      type="button" 
-                      variant="outline" 
-                      onClick={() => setIsEditing(true)}
-                      className="transition-all duration-200 ease-in-out shadow-md hover:shadow-xl hover:-translate-y-0.5"
-                    >
-                      <Edit className="mr-2 h-4 w-4" /> Edit
-                    </Button>
-                  )}
                 </CardFooter>
               </form>
             </Form>
           </Card>
 
-          {studentInfo && !isEditing && (
+          {studentInfo && (
             <div className="mt-6 w-full">
               <Dialog open={isQrDialogOpen} onOpenChange={handleDialogChange}>
                 <DialogTrigger asChild>
