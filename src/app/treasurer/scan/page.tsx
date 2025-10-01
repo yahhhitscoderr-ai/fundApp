@@ -17,7 +17,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Receipt, Camera, XCircle, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { QrScanner } from '@yudiel/react-qr-scanner';
+import { Scanner } from '@yudiel/react-qr-scanner';
 
 
 const paymentSchema = z.object({
@@ -166,7 +166,7 @@ export default function ScanPage() {
           </DialogHeader>
           <div className="mt-4 rounded-lg overflow-hidden aspect-video">
             {isScannerOpen && (
-              <QrScanner
+              <Scanner
                   onDecode={handleDecode}
                   onError={handleError}
                   constraints={{ facingMode: 'environment' }}
