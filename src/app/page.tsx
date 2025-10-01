@@ -30,61 +30,31 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Feature Cards Section */}
-        <section className="container grid grid-cols-1 gap-8 pb-16 md:grid-cols-2 lg:pb-24">
-           <Card className="flex flex-col transition-shadow duration-300 hover:shadow-lg">
-            <CardHeader>
-              <div className="flex items-center gap-4">
-                <div className="rounded-lg bg-primary/10 p-3">
-                  <User className="h-8 w-8 text-primary" />
-                </div>
-                <div>
-                  <CardTitle className="text-2xl font-semibold">Student Mode</CardTitle>
-                  <CardDescription>Generate Your QR Code</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="flex-1">
-              <p className="mb-6 text-muted-foreground">
-                Create a secure, permanent QR code with your details for quick and easy payments.
-              </p>
-            </CardContent>
-             <CardContent>
-              <Button asChild className="w-full group" size="lg">
-                <Link href="/student">
-                  Enter Student Mode
-                  <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
+        {/* Buttons Section */}
+        <section className="container max-w-lg mx-auto pb-16 md:pb-24 lg:pb-32 px-4">
+            <div className="flex flex-col gap-4">
+                <Button asChild className="h-24 w-full text-left justify-start p-6 group" size="lg">
+                    <Link href="/student" className="flex items-center gap-4">
+                        <User className="h-10 w-10 text-primary-foreground/80" />
+                        <div className="flex flex-col">
+                            <span className="text-xl font-bold">Student Mode</span>
+                            <span className="text-sm text-primary-foreground/90">Generate your payment QR code</span>
+                        </div>
+                        <ArrowRight className="ml-auto h-6 w-6 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                </Button>
 
-          <Card className="flex flex-col transition-shadow duration-300 hover:shadow-lg">
-            <CardHeader>
-              <div className="flex items-center gap-4">
-                <div className="rounded-lg bg-accent/10 p-3">
-                  <Shield className="h-8 w-8 text-accent" />
-                </div>
-                <div>
-                  <CardTitle className="text-2xl font-semibold">Treasurer Mode</CardTitle>
-                  <CardDescription>Scan & Manage Payments</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="flex-1">
-              <p className="mb-6 text-muted-foreground">
-                Scan codes, record transactions, and export data with ease. All stored securely on your device.
-              </p>
-            </CardContent>
-            <CardContent>
-              <Button asChild className="w-full group" variant="secondary" size="lg">
-                <Link href="/treasurer">
-                  Enter Treasurer Mode
-                  <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
+                <Button asChild className="h-24 w-full text-left justify-start p-6 group" variant="secondary" size="lg">
+                    <Link href="/treasurer" className="flex items-center gap-4">
+                        <Shield className="h-10 w-10 text-secondary-foreground/80" />
+                        <div className="flex flex-col">
+                            <span className="text-xl font-bold">Treasurer Mode</span>
+                            <span className="text-sm text-secondary-foreground/90">Scan codes and manage funds</span>
+                        </div>
+                        <ArrowRight className="ml-auto h-6 w-6 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                </Button>
+            </div>
         </section>
       </main>
 
