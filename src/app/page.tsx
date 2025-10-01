@@ -8,11 +8,11 @@ export default function Home() {
   return (
     <main className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 md:p-8 bg-gray-50">
       <div className="text-center mb-12 animate-fade-in-down">
-        <Logo className="w-24 h-24 mx-auto mb-6 shadow-lg" />
-        <h1 className="text-5xl md:text-6xl font-bold font-headline text-primary tracking-tight">
+        <Logo className="w-16 h-16 mx-auto mb-6 shadow-lg" />
+        <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary tracking-tight">
           FundScan
         </h1>
-        <p className="mt-4 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+        <p className="mt-3 text-base md:text-lg text-muted-foreground max-w-xl mx-auto">
           Effortless student payments, right at your fingertips.
         </p>
       </div>
