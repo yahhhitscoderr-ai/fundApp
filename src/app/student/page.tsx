@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -24,14 +24,27 @@ const studentSchema = z.object({
 
 export default function StudentPage() {
   const [studentInfo, setStudentInfo] = useLocalStorage<Student | null>('student-info', null);
-  const [isEditing, setIsEditing] = useState(!studentInfo);
+  const [isEditing, setIsEditing] = useState(true);
   const [isQrDialogOpen, setIsQrDialogOpen] = useState(false);
+  const [isClient, setIsClient] = useState(false);
   const qrImageRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    setIsClient(true);
+    setIsEditing(!studentInfo);
+  }, [studentInfo]);
 
   const form = useForm<z.infer<typeof studentSchema>>({
     resolver: zodResolver(studentSchema),
     defaultValues: studentInfo || { name: '', id: '' },
   });
+
+  // Sync form with studentInfo from localStorage
+  useEffect(() => {
+    if (studentInfo) {
+      form.reset(studentInfo);
+    }
+  }, [studentInfo, form]);
 
   const onSubmit: SubmitHandler<z.infer<typeof studentSchema>> = (data) => {
     setStudentInfo(data);
@@ -59,6 +72,11 @@ export default function StudentPage() {
       console.error("Failed to download QR code", error);
     }
   };
+
+  if (!isClient) {
+    // Render a loading state or null on the server to avoid hydration mismatch
+    return null; 
+  }
 
   return (
     <div className="container mx-auto max-w-2xl py-8 px-4">
