@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Download, Trash2, Filter, X } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export function HistoryClient() {
   const [transactions, setTransactions] = useLocalStorage<Transaction[]>('transactions', []);
@@ -60,17 +61,17 @@ export function HistoryClient() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <CardTitle>All Transactions ({filteredTransactions.length})</CardTitle>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <CardTitle>Transactions ({filteredTransactions.length})</CardTitle>
           <div className="flex items-center gap-2">
-            <div className="relative w-full md:w-auto">
+            <div className="relative flex-1 sm:flex-initial">
+              <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Filter by name or ID..."
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
-                className="pl-8"
+                className="pl-9"
               />
-              <Filter className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                {filter && (
                 <Button
                   variant="ghost"
@@ -82,15 +83,34 @@ export function HistoryClient() {
                 </Button>
               )}
             </div>
-            <Button onClick={exportToCSV} disabled={transactions.length === 0}>
+             <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button onClick={exportToCSV} disabled={transactions.length === 0} size="icon" className="sm:hidden">
+                            <Download className="h-4 w-4" />
+                            <span className="sr-only">Export CSV</span>
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Export CSV</p>
+                    </TooltipContent>
+                </Tooltip>
+             </TooltipProvider>
+            <Button onClick={exportToCSV} disabled={transactions.length === 0} className="hidden sm:inline-flex">
               <Download className="mr-2 h-4 w-4" /> Export CSV
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="destructive" disabled={transactions.length === 0}>
-                  <Trash2 className="mr-2 h-4 w-4" /> Clear
+                <Button variant="destructive" disabled={transactions.length === 0} size="icon" className="sm:hidden">
+                    <Trash2 className="h-4 w-4" />
+                    <span className="sr-only">Clear Transactions</span>
                 </Button>
               </AlertDialogTrigger>
+                <AlertDialogTrigger asChild>
+                    <Button variant="destructive" disabled={transactions.length === 0} className="hidden sm:inline-flex">
+                        <Trash2 className="mr-2 h-4 w-4" /> Clear
+                    </Button>
+                </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
@@ -140,9 +160,11 @@ export function HistoryClient() {
                 </TableRow>
               )}
             </TableBody>
-            <TableCaption>
-              Total for filtered transactions: <strong>₱{totalAmount.toFixed(2)}</strong>
-            </TableCaption>
+            {transactions.length > 0 && (
+                 <TableCaption>
+                    Total for filtered transactions: <strong>₱{totalAmount.toFixed(2)}</strong>
+                </TableCaption>
+            )}
           </Table>
         </div>
       </CardContent>
