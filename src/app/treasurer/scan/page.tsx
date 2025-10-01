@@ -103,7 +103,6 @@ export default function ScanPage() {
             variant: "destructive",
             title: "Duplicate Payment Today",
             description: `${student.name} has already made a payment today.`,
-            icon: <XCircle className="h-5 w-5 text-white" />,
         });
         resetFlow();
         return;

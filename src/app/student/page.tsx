@@ -72,7 +72,8 @@ export default function StudentPage() {
     const qrData = encodeURIComponent(JSON.stringify({ 
       name: studentInfo.name, 
       id: studentInfo.id,
-      amount: amount
+      amount: amount,
+      timestamp: Date.now() // Add timestamp for uniqueness
     }));
     setQrUrl(`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${qrData}&qzone=1&margin=0`);
   };
@@ -257,5 +258,3 @@ export default function StudentPage() {
     </div>
   );
 }
-
-    

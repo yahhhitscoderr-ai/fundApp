@@ -3,6 +3,7 @@ export type Student = {
   name: string;
   id: string;
   amount?: number;
+  timestamp?: number;
 };
 
 export type Transaction = {
@@ -13,5 +14,3 @@ export type Transaction = {
   date: string;
   treasurerName: string;
 };
-
-    
