@@ -62,7 +62,7 @@ export default function StudentPage() {
 
   return (
     <div className="container mx-auto max-w-2xl py-8 px-4">
-      <div className="absolute top-4 left-4">
+      <div className="absolute top-2 left-4">
         <Button variant="ghost" size="icon" asChild>
           <Link href="/">
             <ArrowLeft />
