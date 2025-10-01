@@ -162,27 +162,22 @@ export default function StudentPage() {
                     <QrCode className="mr-2 h-6 w-6" /> Show QR Code
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-md p-4">
-                    <div className="p-6 text-center bg-gray-50 rounded-2xl">
-                        <DialogHeader className="mb-4">
-                            <DialogTitle className="text-2xl font-bold">Your Payment QR Code</DialogTitle>
-                            <DialogDescription className="text-base">
-                            Let the treasurer scan this code to record your payment.
+                <DialogContent className="p-0 max-w-xs w-full aspect-square rounded-full flex items-center justify-center">
+                    <div className="p-6 text-center">
+                        <DialogHeader className="mb-2">
+                            <DialogTitle className="text-xl font-bold">Your QR Code</DialogTitle>
+                            <DialogDescription className="text-sm">
+                            Show this to the treasurer.
                             </DialogDescription>
                         </DialogHeader>
-                        <div className="mt-4 flex justify-center p-4 bg-white rounded-xl shadow-md">
-                            {qrUrl && <Image ref={qrImageRef} src={qrUrl} alt="Student QR Code" width={220} height={220} crossOrigin="anonymous" />}
+                        <div className="mt-4 flex justify-center p-2 bg-white rounded-lg shadow-inner">
+                            {qrUrl && <Image ref={qrImageRef} src={qrUrl} alt="Student QR Code" width={150} height={150} crossOrigin="anonymous" />}
                         </div>
-                        <div className="text-center mt-6">
-                            <p className="font-bold text-xl">{studentInfo.name}</p>
-                            <p className="text-md text-muted-foreground">{studentInfo.id}</p>
+                        <div className="text-center mt-3">
+                            <p className="font-bold text-lg">{studentInfo.name}</p>
+                            <p className="text-xs text-muted-foreground">{studentInfo.id}</p>
                         </div>
                     </div>
-                    <div className="mt-4">
-                        <Button onClick={handleDownload} className="w-full h-14 text-lg bg-blue-600 hover:bg-blue-700 text-white">
-                        <Download className="mr-2 h-6 w-6" /> Download QR
-                        </Button>
-                  </div>
                 </DialogContent>
               </Dialog>
             </div>
