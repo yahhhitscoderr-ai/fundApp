@@ -9,16 +9,15 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useTreasurer } from '../treasurer-provider';
 import type { Student, Transaction } from '@/types';
 import { PageHeader } from '@/components/page-header';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { XCircle, CheckCircle, ScanLine, ArrowRight, UserPlus } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { XCircle, CheckCircle, ScanLine, UserPlus, ArrowRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Scanner } from '@yudiel/react-qr-scanner';
-
 
 const paymentSchema = z.object({
   amount: z.coerce.number().min(0.01, 'Amount must be greater than 0.'),
@@ -30,6 +29,7 @@ export default function ScanPage() {
   const [scanError, setScanError] = useState<string | null>(null);
   const { toast } = useToast();
   const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [isSelfPaymentOpen, setIsSelfPaymentOpen] = useState(false);
 
   const paymentForm = useForm<z.infer<typeof paymentSchema>>({
     resolver: zodResolver(paymentSchema),
@@ -42,14 +42,15 @@ export default function ScanPage() {
         return;
      }
      try {
-      const student = JSON.parse(result) as Student;
-      if (student && student.name && student.id) {
-        handleRecordPayment(paymentForm.getValues(), student);
+      // The amount is now encoded in the QR code
+      const studentData = JSON.parse(result) as Student & { amount: number };
+      if (studentData && studentData.name && studentData.id && studentData.amount) {
+        handleRecordPayment({ amount: studentData.amount }, { name: studentData.name, id: studentData.id });
       } else {
-        throw new Error('Invalid QR code format.');
+        throw new Error('QR code is missing required information (name, id, or amount).');
       }
     } catch (error) {
-      const errorMessage = 'Invalid or corrupted QR code data. Please ask the student to regenerate their code.';
+      const errorMessage = 'Invalid or corrupted QR code data. Please ask the student to regenerate their code with an amount.';
       setScanError(errorMessage);
       toast({
         variant: 'destructive',
@@ -125,9 +126,8 @@ export default function ScanPage() {
     resetFlow();
   };
 
-  const handleSelfPayment = async () => {
-    const isValid = await paymentForm.trigger("amount");
-    if (!isValid || !treasurerInfo || !treasurerInfo.name) {
+  const handleSelfPaymentSubmit = async (data: z.infer<typeof paymentSchema>) => {
+    if (!treasurerInfo || !treasurerInfo.name) {
       if(!treasurerInfo?.name) {
          toast({ variant: 'destructive', title: 'Error', description: 'Treasurer name not set.' });
       }
@@ -142,10 +142,10 @@ export default function ScanPage() {
       return;
     }
 
-    const amount = paymentForm.getValues('amount');
     const selfAsStudent: Student = { name: treasurerInfo.name, id: treasurerInfo.id };
     
-    handleRecordPayment({ amount }, selfAsStudent);
+    handleRecordPayment({ amount: data.amount }, selfAsStudent);
+    setIsSelfPaymentOpen(false);
   }
 
   const resetFlow = () => {
@@ -154,8 +154,6 @@ export default function ScanPage() {
   };
   
   const onScannerOpen = async () => {
-    const isValid = await paymentForm.trigger("amount");
-    if (!isValid) return;
     setScanError(null);
     setIsScannerOpen(true);
   }
@@ -164,58 +162,65 @@ export default function ScanPage() {
     <div className="space-y-8">
       <PageHeader
         title="Record a Payment"
-        description="Enter an amount, then scan a student's QR code to record the transaction."
+        description="Scan a student's QR code to record the transaction with the encoded amount."
       />
       
       <div className="mx-auto max-w-md w-full">
-         <Form {...paymentForm}>
-            <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <FormLabel className="text-base font-semibold">1. Enter Payment Amount</FormLabel>
-                </CardHeader>
-                <CardContent>
-                  <FormField
-                    control={paymentForm.control}
-                    name="amount"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <div className="relative">
-                            <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-lg text-muted-foreground">₱</span>
-                            <Input 
-                              type="number" 
-                              step="0.01" 
-                              placeholder="250.00" 
-                              {...field} 
-                              className="pl-9 h-14 text-2xl font-bold" 
-                            />
-                          </div>
-                        </FormControl>
-                        <FormMessage className="text-red-500" />
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <FormLabel className="text-base font-semibold">2. Choose Scan Method</FormLabel>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <Button type="button" size="lg" className="w-full h-12 text-base group" onClick={onScannerOpen}>
-                    <ScanLine className="mr-3 h-6 w-6" /> Scan with Camera
-                    <ArrowRight className="ml-auto h-5 w-5 transition-transform group-hover:translate-x-1" />
-                  </Button>
-                   <Button type="button" variant="outline" size="lg" className="w-full h-12 text-base group" onClick={handleSelfPayment}>
+          <Card>
+            <CardHeader>
+              <CardTitle>Scan QR Code</CardTitle>
+              <CardDescription>Choose a method to record a payment.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Button type="button" size="lg" className="w-full h-12 text-base group" onClick={onScannerOpen}>
+                <ScanLine className="mr-3 h-6 w-6" /> Scan with Camera
+                <ArrowRight className="ml-auto h-5 w-5 transition-transform group-hover:translate-x-1" />
+              </Button>
+              <Dialog open={isSelfPaymentOpen} onOpenChange={setIsSelfPaymentOpen}>
+                <DialogTrigger asChild>
+                  <Button type="button" variant="outline" size="lg" className="w-full h-12 text-base group">
                     <UserPlus className="mr-3 h-6 w-6" /> Record Self-Payment
                     <ArrowRight className="ml-auto h-5 w-5 transition-transform group-hover:translate-x-1" />
                   </Button>
-                </CardContent>
-              </Card>
-            </form>
-          </Form>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Record Self-Payment</DialogTitle>
+                    <DialogDescription>Enter the amount for your own payment.</DialogDescription>
+                  </DialogHeader>
+                  <Form {...paymentForm}>
+                    <form onSubmit={paymentForm.handleSubmit(handleSelfPaymentSubmit)} className="space-y-4 pt-4">
+                      <FormField
+                        control={paymentForm.control}
+                        name="amount"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Amount</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-lg text-muted-foreground">₱</span>
+                                <Input 
+                                  type="number" 
+                                  step="0.01" 
+                                  placeholder="250.00" 
+                                  {...field} 
+                                  className="pl-9 h-12 text-xl font-bold" 
+                                />
+                              </div>
+                            </FormControl>
+                            <FormMessage className="text-red-500" />
+                          </FormItem>
+                        )}
+                      />
+                      <DialogFooter>
+                        <Button type="submit">Record Payment</Button>
+                      </DialogFooter>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
+            </CardContent>
+          </Card>
 
           {scanError && (
             <Alert variant="destructive" className="mt-6">

@@ -11,8 +11,8 @@ import type { Student } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog';
-import { ArrowLeft, QrCode, User, Save, Edit, Download, X } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { ArrowLeft, QrCode, User, Save, Edit, Download } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PageHeader } from '@/components/page-header';
@@ -23,12 +23,17 @@ const studentSchema = z.object({
   id: z.string().min(1, { message: 'Student ID is required.' }),
 });
 
+const qrCodeSchema = z.object({
+  amount: z.coerce.number().min(0.01, 'Amount must be greater than 0.'),
+});
+
 export default function StudentPage() {
   const [studentInfo, setStudentInfo] = useLocalStorage<Student | null>('student-info', null);
   const [isEditing, setIsEditing] = useState(true);
   const [isQrDialogOpen, setIsQrDialogOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
-  const qrImageRef = useRef<HTMLImageElement>(null);
+  const [qrUrl, setQrUrl] = useState('');
+  const [currentAmount, setCurrentAmount] = useState<number | null>(null);
 
   useEffect(() => {
     setIsClient(true);
@@ -43,8 +48,12 @@ export default function StudentPage() {
     resolver: zodResolver(studentSchema),
     defaultValues: studentInfo || { name: '', id: '' },
   });
+  
+  const qrForm = useForm<z.infer<typeof qrCodeSchema>>({
+    resolver: zodResolver(qrCodeSchema),
+    defaultValues: { amount: '' as any },
+  });
 
-  // Sync form with studentInfo from localStorage
   useEffect(() => {
     if (studentInfo) {
       form.reset(studentInfo);
@@ -55,9 +64,18 @@ export default function StudentPage() {
     setStudentInfo(data);
     setIsEditing(false);
   };
-  
-  const qrData = studentInfo ? encodeURIComponent(JSON.stringify({ name: studentInfo.name, id: studentInfo.id })) : '';
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${qrData}&qzone=1&margin=0`;
+
+  const handleGenerateQr: SubmitHandler<z.infer<typeof qrCodeSchema>> = (data) => {
+    if (!studentInfo) return;
+    const amount = data.amount;
+    setCurrentAmount(amount);
+    const qrData = encodeURIComponent(JSON.stringify({ 
+      name: studentInfo.name, 
+      id: studentInfo.id,
+      amount: amount
+    }));
+    setQrUrl(`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${qrData}&qzone=1&margin=0`);
+  };
 
   const handleDownload = async () => {
     if (!qrUrl) return;
@@ -78,8 +96,17 @@ export default function StudentPage() {
     }
   };
 
+  const handleDialogChange = (open: boolean) => {
+    setIsQrDialogOpen(open);
+    if (!open) {
+      // Reset when closing
+      setQrUrl('');
+      qrForm.reset();
+      setCurrentAmount(null);
+    }
+  }
+
   if (!isClient) {
-    // Render a loading state or null on the server to avoid hydration mismatch
     return null; 
   }
 
@@ -156,32 +183,71 @@ export default function StudentPage() {
 
           {studentInfo && !isEditing && (
             <div className="mt-6 w-full">
-              <Dialog open={isQrDialogOpen} onOpenChange={setIsQrDialogOpen}>
+              <Dialog open={isQrDialogOpen} onOpenChange={handleDialogChange}>
                 <DialogTrigger asChild>
                   <Button size="lg" className="w-full text-lg h-14">
-                    <QrCode className="mr-2 h-6 w-6" /> Show QR Code
+                    <QrCode className="mr-2 h-6 w-6" /> Generate QR Code
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="sm:rounded-2xl p-0 max-w-xs w-full">
-                    <div className="p-8 text-center flex flex-col items-center">
-                        <DialogHeader className="mb-4">
-                            <DialogTitle className="text-xl font-bold">Your QR Code</DialogTitle>
-                            <DialogDescription className="text-sm">
-                            Show this to the treasurer.
-                            </DialogDescription>
-                        </DialogHeader>
+                  <div className="p-8 text-center flex flex-col items-center">
+                    <DialogHeader className="mb-4">
+                      <DialogTitle className="text-xl font-bold">Your Payment QR Code</DialogTitle>
+                      <DialogDescription className="text-sm">
+                        {qrUrl ? 'Show this to the treasurer.' : 'Enter the amount to generate a QR code.'}
+                      </DialogDescription>
+                    </DialogHeader>
+
+                    {qrUrl ? (
+                      <>
                         <div className="mt-2 p-2 bg-white rounded-xl">
-                            {qrUrl && <Image ref={qrImageRef} src={qrUrl} alt="Student QR Code" width={200} height={200} crossOrigin="anonymous" className="rounded-md" />}
+                          <Image src={qrUrl} alt="Student QR Code" width={200} height={200} crossOrigin="anonymous" className="rounded-md" />
                         </div>
                         <div className="text-center mt-6">
-                            <p className="font-bold text-lg">{studentInfo.name}</p>
-                            <p className="text-sm text-muted-foreground">{studentInfo.id}</p>
+                          <p className="font-bold text-lg">{studentInfo.name}</p>
+                          <p className="text-sm text-muted-foreground">{studentInfo.id}</p>
+                          <p className="text-lg font-bold text-primary mt-2">₱{currentAmount?.toFixed(2)}</p>
                         </div>
-                         <Button onClick={handleDownload} className="mt-8 w-full">
+                        <Button onClick={handleDownload} className="mt-8 w-full">
                           <Download className="mr-2 h-4 w-4" />
                           Download QR
                         </Button>
-                    </div>
+                        <Button onClick={() => setQrUrl('')} variant="link" className="mt-2">
+                          Generate new amount
+                        </Button>
+                      </>
+                    ) : (
+                      <Form {...qrForm}>
+                        <form onSubmit={qrForm.handleSubmit(handleGenerateQr)} className="w-full space-y-6">
+                          <FormField
+                            control={qrForm.control}
+                            name="amount"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Amount</FormLabel>
+                                <FormControl>
+                                   <div className="relative">
+                                    <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-lg text-muted-foreground">₱</span>
+                                      <Input 
+                                        type="number"
+                                        step="0.01"
+                                        placeholder="250.00"
+                                        {...field}
+                                        className="pl-9 h-12 text-xl font-bold"
+                                      />
+                                  </div>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <Button type="submit" className="w-full">
+                            Generate QR Code
+                          </Button>
+                        </form>
+                      </Form>
+                    )}
+                  </div>
                 </DialogContent>
               </Dialog>
             </div>
@@ -191,3 +257,5 @@ export default function StudentPage() {
     </div>
   );
 }
+
+    
