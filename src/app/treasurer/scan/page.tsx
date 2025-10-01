@@ -17,7 +17,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Receipt, Camera, XCircle, CheckCircle, Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { Scanner } from '@yudiel/react-qr-scanner';
+import { QrScanner } from '@yudiel/react-qr-scanner';
 
 
 const paymentSchema = z.object({
@@ -35,6 +35,7 @@ export default function ScanPage() {
 
   const paymentForm = useForm<z.infer<typeof paymentSchema>>({
     resolver: zodResolver(paymentSchema),
+    defaultValues: { amount: 0 },
   });
   
   const processQrData = (result: string) => {
@@ -67,11 +68,11 @@ export default function ScanPage() {
     }
   }
 
-  const handleDecode = (result: string) => {
+  const handleDecode = (result: any) => {
     setIsScannerOpen(false);
     setScanError(null);
     setScannedStudent(null);
-    processQrData(result);
+    processQrData(result.data);
   };
   
   const handleError = (error: Error) => {
@@ -115,7 +116,7 @@ export default function ScanPage() {
   const resetFlow = () => {
     setScannedStudent(null);
     setScanError(null);
-    paymentForm.reset({ amount: undefined });
+    paymentForm.reset({ amount: 0 });
     if(fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -132,6 +133,18 @@ export default function ScanPage() {
     const isValid = await paymentForm.trigger("amount");
     if (!isValid) return;
     fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      const file = e.target.files[0];
+      try {
+        const decodedText = await QrScanner.scanImage(file, { returnDetailedScanResult: true });
+        handleDecode(decodedText);
+      } catch (error) {
+        handleError(new Error("No QR code found in the image."));
+      }
+    }
   };
 
   return (
@@ -173,29 +186,10 @@ export default function ScanPage() {
                    <Button type="button" variant="outline" onClick={handleFileUploadClick}>
                     <Upload className="mr-2 h-4 w-4" /> Upload QR Code
                   </Button>
-                  <Scanner
-                    onDecode={handleDecode}
-                    onError={() => {}} // Errors are handled by the component
-                    paused={true} // This is just for the file decoding feature
-                    styles={{
-                        container: { display: 'none' },
-                    }}
-                    options={{
-                        decode: {
-                            multi: false,
-                        },
-                    }}
-                    />
                     <input
                         type="file"
                         ref={fileInputRef}
-                        onChange={(e) => {
-                            if (e.target.files && e.target.files.length > 0) {
-                                Scanner.scanImage(e.target.files[0])
-                                    .then(handleDecode)
-                                    .catch(e => handleError(new Error("No QR code found in the image.")));
-                            }
-                        }}
+                        onChange={handleFileChange}
                         accept="image/*"
                         className="hidden"
                     />
@@ -223,8 +217,8 @@ export default function ScanPage() {
           </DialogHeader>
           <div className="mt-4 rounded-lg overflow-hidden aspect-video">
             {isScannerOpen && (
-              <Scanner
-                  onDecode={handleDecode}
+              <QrScanner
+                  onDecode={(result) => handleDecode({ data: result })}
                   onError={handleError}
                   constraints={{ facingMode: 'environment' }}
                   videoStyle={{ objectFit: 'cover', width: '100%', height: '100%' }}
@@ -238,4 +232,3 @@ export default function ScanPage() {
     </div>
   );
 }
-
