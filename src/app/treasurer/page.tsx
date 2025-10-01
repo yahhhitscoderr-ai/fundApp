@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -8,9 +9,9 @@ import { useTreasurer } from './treasurer-provider';
 import { PageHeader } from '@/components/page-header';
 
 export default function TreasurerPage() {
-  const { treasurerName } = useTreasurer();
+  const { treasurerInfo } = useTreasurer();
 
-  if (!treasurerName) {
+  if (!treasurerInfo) {
     return (
         <div className="flex items-center justify-center h-full">
             <p>Loading...</p>
@@ -21,7 +22,7 @@ export default function TreasurerPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title={`Welcome, ${treasurerName}!`}
+        title={`Welcome, ${treasurerInfo.name}!`}
         description="You can scan student QR codes or view the transaction history."
       />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

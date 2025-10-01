@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Receipt, Camera, XCircle, CheckCircle, Upload, ScanLine, ArrowRight } from 'lucide-react';
+import { XCircle, CheckCircle, Upload, ScanLine, ArrowRight, UserPlus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Scanner } from '@yudiel/react-qr-scanner';
 import QrScanner from 'qr-scanner';
@@ -26,9 +26,8 @@ const paymentSchema = z.object({
 });
 
 export default function ScanPage() {
-  const { treasurerName } = useTreasurer();
+  const { treasurerInfo } = useTreasurer();
   const [transactions, setTransactions] = useLocalStorage<Transaction[]>('transactions', []);
-  const [scannedStudent, setScannedStudent] = useState<Student | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const { toast } = useToast();
   const [isScannerOpen, setIsScannerOpen] = useState(false);
@@ -47,16 +46,7 @@ export default function ScanPage() {
      try {
       const student = JSON.parse(result) as Student;
       if (student && student.name && student.id) {
-        const amount = paymentForm.getValues('amount');
-        if (!amount || amount <= 0) {
-          toast({
-            variant: 'destructive',
-            title: 'Invalid Amount',
-            description: 'Please enter a valid payment amount before scanning.',
-          });
-          return;
-        }
-        handleRecordPayment({ amount }, student);
+        handleRecordPayment(paymentForm.getValues(), student);
       } else {
         throw new Error('Invalid QR code format.');
       }
@@ -75,7 +65,6 @@ export default function ScanPage() {
   const handleDecode = (result: string) => {
     setIsScannerOpen(false);
     setScanError(null);
-    setScannedStudent(null);
     processQrData(result);
   };
   
@@ -102,7 +91,7 @@ export default function ScanPage() {
   };
   
   const handleRecordPayment = (data: z.infer<typeof paymentSchema>, student: Student) => {
-    if (!student || !treasurerName) return;
+    if (!student || !treasurerInfo?.name) return;
 
     const newTransaction: Transaction = {
       id: new Date().toISOString() + Math.random(),
@@ -110,7 +99,7 @@ export default function ScanPage() {
       studentName: student.name,
       amount: data.amount,
       date: new Date().toISOString(),
-      treasurerName: treasurerName,
+      treasurerName: treasurerInfo.name,
     };
 
     setTransactions([...transactions, newTransaction]);
@@ -124,8 +113,30 @@ export default function ScanPage() {
     resetFlow();
   };
 
+  const handleSelfPayment = async () => {
+    const isValid = await paymentForm.trigger("amount");
+    if (!isValid || !treasurerInfo || !treasurerInfo.name) {
+      if(!treasurerInfo?.name) {
+         toast({ variant: 'destructive', title: 'Error', description: 'Treasurer name not set.' });
+      }
+      return;
+    };
+     if (!treasurerInfo.id) {
+       toast({
+        variant: 'destructive',
+        title: 'Student ID Missing',
+        description: 'Please set your Student ID in the treasurer settings to record a self-payment.',
+      });
+      return;
+    }
+
+    const amount = paymentForm.getValues('amount');
+    const selfAsStudent: Student = { name: treasurerInfo.name, id: treasurerInfo.id };
+    
+    handleRecordPayment({ amount }, selfAsStudent);
+  }
+
   const resetFlow = () => {
-    setScannedStudent(null);
     setScanError(null);
     paymentForm.reset({ amount: undefined });
     if(fileInputRef.current) {
@@ -152,7 +163,6 @@ export default function ScanPage() {
     }
     const file = e.target.files[0];
     setScanError(null);
-    setScannedStudent(null);
     try {
       const result = await QrScanner.scanImage(file, { returnDetailedScanResult: true });
       processQrData(result.data);
@@ -176,40 +186,50 @@ export default function ScanPage() {
       <div className="mx-auto max-w-md w-full">
          <Form {...paymentForm}>
             <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
-              <div className="space-y-2">
-                <FormField
-                  control={paymentForm.control}
-                  name="amount"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-base font-semibold">1. Enter Payment Amount</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-lg text-muted-foreground">₱</span>
-                          <Input 
-                            type="number" 
-                            step="0.01" 
-                            placeholder="250.00" 
-                            {...field} 
-                            className="pl-9 h-14 text-2xl font-bold" 
-                          />
-                        </div>
-                      </FormControl>
-                      <FormMessage className="text-red-500" />
-                    </FormItem>
-                  )}
-                />
-              </div>
+              <Card>
+                <CardHeader>
+                  <FormLabel className="text-base font-semibold">1. Enter Payment Amount</FormLabel>
+                </CardHeader>
+                <CardContent>
+                  <FormField
+                    control={paymentForm.control}
+                    name="amount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <div className="relative">
+                            <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-lg text-muted-foreground">₱</span>
+                            <Input 
+                              type="number" 
+                              step="0.01" 
+                              placeholder="250.00" 
+                              {...field} 
+                              className="pl-9 h-14 text-2xl font-bold" 
+                            />
+                          </div>
+                        </FormControl>
+                        <FormMessage className="text-red-500" />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
 
-              <div className="space-y-2">
-                <FormLabel className="text-base font-semibold">2. Choose Scan Method</FormLabel>
-                <div className="p-4 border rounded-lg bg-card space-y-3">
+              <Card>
+                <CardHeader>
+                  <FormLabel className="text-base font-semibold">2. Choose Scan Method</FormLabel>
+                </CardHeader>
+                <CardContent className="space-y-3">
                   <Button type="button" size="lg" className="w-full h-12 text-base group" onClick={onScannerOpen}>
                     <ScanLine className="mr-3 h-6 w-6" /> Scan with Camera
                     <ArrowRight className="ml-auto h-5 w-5 transition-transform group-hover:translate-x-1" />
                   </Button>
                    <Button type="button" variant="secondary" size="lg" className="w-full h-12 text-base group" onClick={handleFileUploadClick}>
                     <Upload className="mr-3 h-6 w-6" /> Upload QR Image
+                    <ArrowRight className="ml-auto h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  </Button>
+                   <Button type="button" variant="outline" size="lg" className="w-full h-12 text-base group" onClick={handleSelfPayment}>
+                    <UserPlus className="mr-3 h-6 w-6" /> Record Self-Payment
                     <ArrowRight className="ml-auto h-5 w-5 transition-transform group-hover:translate-x-1" />
                   </Button>
                     <input
@@ -219,8 +239,8 @@ export default function ScanPage() {
                         accept="image/png, image/jpeg, image/gif"
                         className="hidden"
                     />
-                </div>
-              </div>
+                </CardContent>
+              </Card>
             </form>
           </Form>
 

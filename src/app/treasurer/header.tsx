@@ -12,12 +12,12 @@ import { useTreasurer } from './treasurer-provider';
 
 export function TreasurerHeader() {
   const pathname = usePathname();
-  const { setTreasurerName } = useTreasurer();
+  const { setTreasurerInfo } = useTreasurer();
 
   const handleLogout = () => {
     // This is a soft "logout" that clears the treasurer's name,
     // prompting for it again on the next visit to treasurer mode.
-    setTreasurerName(null);
+    setTreasurerInfo(null);
   };
   
   const navItems = [
