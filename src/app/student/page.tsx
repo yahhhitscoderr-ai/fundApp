@@ -11,7 +11,6 @@ import type { Student } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ArrowLeft, QrCode, User, Save, Edit, Download } from 'lucide-react';
 import Image from 'next/image';
@@ -85,7 +84,7 @@ export default function StudentPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
-       <main className="flex-1 flex flex-col items-center p-4">
+       <main className="flex-1 flex flex-col items-center justify-start p-4 w-full">
         <div className="w-full max-w-md">
            <div className="flex items-center">
             <Button variant="ghost" size="icon" asChild>
@@ -162,24 +161,26 @@ export default function StudentPage() {
                     <QrCode className="mr-2 h-6 w-6" /> Show QR Code
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-md p-4">
-                  <DialogHeader>
-                    <DialogTitle>Your Payment QR Code</DialogTitle>
-                    <DialogDescription>
-                      Let the treasurer scan this code to record your payment.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="mt-4 flex justify-center p-4 bg-white rounded-lg">
-                    {qrUrl && <Image ref={qrImageRef} src={qrUrl} alt="Student QR Code" width={250} height={250} crossOrigin="anonymous" />}
-                  </div>
-                  <div className="text-center mt-2">
-                    <p className="font-bold">{studentInfo.name}</p>
-                    <p className="text-sm text-muted-foreground">{studentInfo.id}</p>
-                  </div>
-                   <div className="mt-4">
-                    <Button onClick={handleDownload} className="w-full">
-                      <Download className="mr-2 h-4 w-4" /> Download QR
-                    </Button>
+                <DialogContent className="sm:max-w-sm p-0">
+                    <div className="p-6 text-center">
+                        <DialogHeader className="mb-4">
+                            <DialogTitle className="text-xl">Your Payment QR Code</DialogTitle>
+                            <DialogDescription>
+                            Let the treasurer scan this code to record your payment.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="mt-4 flex justify-center p-4 bg-white rounded-xl shadow-md">
+                            {qrUrl && <Image ref={qrImageRef} src={qrUrl} alt="Student QR Code" width={220} height={220} crossOrigin="anonymous" />}
+                        </div>
+                        <div className="text-center mt-4">
+                            <p className="font-bold text-lg">{studentInfo.name}</p>
+                            <p className="text-sm text-muted-foreground">{studentInfo.id}</p>
+                        </div>
+                    </div>
+                    <div className="p-4 bg-gray-50 dark:bg-gray-800 border-t">
+                        <Button onClick={handleDownload} className="w-full h-12 text-base">
+                        <Download className="mr-2 h-5 w-5" /> Download QR
+                        </Button>
                   </div>
                 </DialogContent>
               </Dialog>
