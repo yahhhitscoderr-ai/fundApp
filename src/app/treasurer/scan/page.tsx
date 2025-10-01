@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -15,10 +15,9 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { XCircle, CheckCircle, Upload, ScanLine, ArrowRight, UserPlus } from 'lucide-react';
+import { XCircle, CheckCircle, ScanLine, ArrowRight, UserPlus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Scanner } from '@yudiel/react-qr-scanner';
-import QrScanner from 'qr-scanner';
 
 
 const paymentSchema = z.object({
@@ -31,7 +30,6 @@ export default function ScanPage() {
   const [scanError, setScanError] = useState<string | null>(null);
   const { toast } = useToast();
   const [isScannerOpen, setIsScannerOpen] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const paymentForm = useForm<z.infer<typeof paymentSchema>>({
     resolver: zodResolver(paymentSchema),
@@ -51,7 +49,7 @@ export default function ScanPage() {
         throw new Error('Invalid QR code format.');
       }
     } catch (error) {
-      const errorMessage = 'Invalid or corrupted QR code data. Please ask the student to regenerate their code or use a valid file.';
+      const errorMessage = 'Invalid or corrupted QR code data. Please ask the student to regenerate their code.';
       setScanError(errorMessage);
       toast({
         variant: 'destructive',
@@ -139,9 +137,6 @@ export default function ScanPage() {
   const resetFlow = () => {
     setScanError(null);
     paymentForm.reset({ amount: undefined });
-    if(fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
   };
   
   const onScannerOpen = async () => {
@@ -150,31 +145,6 @@ export default function ScanPage() {
     setScanError(null);
     setIsScannerOpen(true);
   }
-
-  const handleFileUploadClick = async () => {
-    const isValid = await paymentForm.trigger("amount");
-    if (!isValid) return;
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0) {
-      return;
-    }
-    const file = e.target.files[0];
-    setScanError(null);
-    try {
-      const result = await QrScanner.scanImage(file, { returnDetailedScanResult: true });
-      processQrData(result.data);
-    } catch (error) {
-       const message = (error as any)?.message || 'Unknown error';
-       if (message.includes('No QR code found')) {
-        handleError('No QR code could be found in the uploaded image.');
-      } else {
-        handleError('Could not decode QR code. The file might be corrupted or in an unsupported format.');
-      }
-    }
-  };
 
   return (
     <div className="space-y-8">
@@ -224,21 +194,10 @@ export default function ScanPage() {
                     <ScanLine className="mr-3 h-6 w-6" /> Scan with Camera
                     <ArrowRight className="ml-auto h-5 w-5 transition-transform group-hover:translate-x-1" />
                   </Button>
-                   <Button type="button" variant="secondary" size="lg" className="w-full h-12 text-base group" onClick={handleFileUploadClick}>
-                    <Upload className="mr-3 h-6 w-6" /> Upload QR Image
-                    <ArrowRight className="ml-auto h-5 w-5 transition-transform group-hover:translate-x-1" />
-                  </Button>
                    <Button type="button" variant="outline" size="lg" className="w-full h-12 text-base group" onClick={handleSelfPayment}>
                     <UserPlus className="mr-3 h-6 w-6" /> Record Self-Payment
                     <ArrowRight className="ml-auto h-5 w-5 transition-transform group-hover:translate-x-1" />
                   </Button>
-                    <input
-                        type="file"
-                        ref={fileInputRef}
-                        onChange={handleFileChange}
-                        accept="image/png, image/jpeg, image/gif"
-                        className="hidden"
-                    />
                 </CardContent>
               </Card>
             </form>
