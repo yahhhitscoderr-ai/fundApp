@@ -91,11 +91,13 @@ export default function ScanPage() {
   const handleRecordPayment = (data: z.infer<typeof paymentSchema>, student: Student) => {
     if (!student || !treasurerInfo?.name) return;
 
+    const amountAsNumber = Number(data.amount);
+
     const newTransaction: Transaction = {
       id: new Date().toISOString() + Math.random(),
       studentId: student.id,
       studentName: student.name,
-      amount: data.amount,
+      amount: amountAsNumber,
       date: new Date().toISOString(),
       treasurerName: treasurerInfo.name,
     };
@@ -103,7 +105,7 @@ export default function ScanPage() {
     setTransactions([...transactions, newTransaction]);
     toast({
         title: "Payment Recorded",
-        description: `Successfully recorded payment of ₱${data.amount.toFixed(2)} for ${student.name}.`,
+        description: `Successfully recorded payment of ₱${amountAsNumber.toFixed(2)} for ${student.name}.`,
         variant: "default",
         icon: <CheckCircle className="h-5 w-5 text-green-500" />,
     });
@@ -237,3 +239,5 @@ export default function ScanPage() {
     </div>
   );
 }
+
+    
