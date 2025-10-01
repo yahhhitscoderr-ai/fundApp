@@ -86,11 +86,12 @@ export default function ScanPage() {
       });
       setIsScannerOpen(false);
      } else if(errorObj.name !== "NotFoundError") {
-        setScanError(errorObj.message || 'An error occurred while scanning.');
+        const errorMessage = errorObj.message || 'An error occurred while scanning.';
+        setScanError(errorMessage);
         toast({
             variant: 'destructive',
             title: 'Scan Error',
-            description: errorObj.message || 'An error occurred while scanning.',
+            description: errorMessage,
         });
      }
   };
@@ -143,9 +144,11 @@ export default function ScanPage() {
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
+      setScanError(null);
+      setScannedStudent(null);
       try {
         const result = await QrScanner.scanImage(file, { returnDetailedScanResult: true });
-        handleDecode(result.data);
+        processQrData(result.data);
       } catch (error) {
         handleError(error as Error);
       }
@@ -237,3 +240,5 @@ export default function ScanPage() {
     </div>
   );
 }
+
+    
