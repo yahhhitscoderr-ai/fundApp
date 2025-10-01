@@ -75,8 +75,9 @@ export default function ScanPage() {
     processQrData(result);
   };
   
-  const handleError = (error: Error) => {
-     if (error.name === 'NotAllowedError') {
+  const handleError = (error: Error | string) => {
+    const errorObj = typeof error === 'string' ? new Error(error) : error;
+     if (errorObj.name === 'NotAllowedError') {
        setScanError("Camera permission denied. Please enable camera access in your browser settings.");
        toast({
         variant: 'destructive',
@@ -84,12 +85,12 @@ export default function ScanPage() {
         description: 'Please enable camera permissions in your browser settings to use this app.',
       });
       setIsScannerOpen(false);
-     } else if(error.name !== "NotFoundError") {
-        setScanError(error.message || 'An error occurred while scanning.');
+     } else if(errorObj.name !== "NotFoundError") {
+        setScanError(errorObj.message || 'An error occurred while scanning.');
         toast({
             variant: 'destructive',
             title: 'Scan Error',
-            description: error.message || 'An error occurred while scanning.',
+            description: errorObj.message || 'An error occurred while scanning.',
         });
      }
   };
@@ -143,10 +144,10 @@ export default function ScanPage() {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
       try {
-        const result = await QrScanner.scanImage(file, { returnDetailedScanResult: true });
-        handleDecode(result.data);
-      } catch (error: any) {
-        handleError(error);
+        const result = await QrScanner.scanImage(file, { returnDetailedScanResult: false });
+        handleDecode(result);
+      } catch (error) {
+        handleError(error as Error);
       }
     }
   };
@@ -223,7 +224,7 @@ export default function ScanPage() {
             {isScannerOpen && (
               <Scanner
                   onDecode={(result) => handleDecode(result)}
-                  onError={handleError}
+                  onError={(err) => handleError(err)}
                   constraints={{ facingMode: 'environment' }}
                   videoStyle={{ objectFit: 'cover', width: '100%', height: '100%' }}
                   containerStyle={{ width: '100%', height: '100%', paddingTop: 0 }}
