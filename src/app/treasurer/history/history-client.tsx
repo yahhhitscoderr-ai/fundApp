@@ -27,7 +27,7 @@ export function HistoryClient() {
   }, [transactions, filter]);
   
   const totalAmount = useMemo(() => {
-    return filteredTransactions.reduce((sum, t) => sum + t.amount, 0);
+    return filteredTransactions.reduce((sum, t) => sum + Number(t.amount || 0), 0);
   }, [filteredTransactions]);
 
   const exportToCSV = () => {
@@ -35,7 +35,7 @@ export function HistoryClient() {
     const rows = filteredTransactions.map(t => [
       `"${t.studentName}"`,
       `"${t.studentId}"`,
-      t.amount.toFixed(2),
+      Number(t.amount || 0).toFixed(2),
       format(new Date(t.date), 'yyyy-MM-dd'),
       format(new Date(t.date), 'HH:mm:ss'),
       `"${t.treasurerName}"`
@@ -127,7 +127,7 @@ export function HistoryClient() {
                   <TableRow key={t.id}>
                     <TableCell className="font-medium">{t.studentName}</TableCell>
                     <TableCell>{t.studentId}</TableCell>
-                    <TableCell className="text-right">{t.amount.toFixed(2)}</TableCell>
+                    <TableCell className="text-right">{Number(t.amount || 0).toFixed(2)}</TableCell>
                     <TableCell>{format(new Date(t.date), "MMM d, yyyy 'at' h:mm a")}</TableCell>
                     <TableCell>{t.treasurerName}</TableCell>
                   </TableRow>
