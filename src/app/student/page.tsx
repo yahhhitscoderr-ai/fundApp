@@ -29,7 +29,7 @@ const qrCodeSchema = z.object({
 
 export default function StudentPage() {
   const [studentInfo, setStudentInfo] = useLocalStorage<Student | null>('student-info', null);
-  const [isEditing, setIsEditing] = useState(true);
+  const [isEditing, setIsEditing] = useState(!studentInfo);
   const [isQrDialogOpen, setIsQrDialogOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const [qrUrl, setQrUrl] = useState('');
