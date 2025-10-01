@@ -173,7 +173,12 @@ export default function StudentPage() {
                       <Save className="mr-2 h-4 w-4" /> Save
                     </Button>
                   ) : (
-                    <Button type="button" variant="outline" onClick={() => setIsEditing(true)}>
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => setIsEditing(true)}
+                      className="transition-all duration-200 ease-in-out shadow-md hover:shadow-xl hover:-translate-y-0.5"
+                    >
                       <Edit className="mr-2 h-4 w-4" /> Edit
                     </Button>
                   )}
