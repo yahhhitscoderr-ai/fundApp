@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
@@ -84,7 +85,7 @@ export default function StudentPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
-       <main className="flex-1 flex flex-col items-center justify-center p-4">
+       <main className="flex-1 flex flex-col items-center p-4">
         <div className="w-full max-w-md">
            <div className="flex items-center">
             <Button variant="ghost" size="icon" asChild>
