@@ -39,7 +39,11 @@ export default function ScanPage() {
     defaultValues: { amount: 0 },
   });
   
-  const processQrData = (result: string) => {
+  const processQrData = (result: string | null) => {
+     if (!result) {
+        handleError(new Error('Could not decode QR code from image.'));
+        return;
+     }
      try {
       const student = JSON.parse(result) as Student;
       if (student && student.name && student.id) {
@@ -86,7 +90,7 @@ export default function ScanPage() {
       });
       setIsScannerOpen(false);
      } else if(errorObj.name !== "NotFoundError") {
-        const errorMessage = errorObj.message || 'An error occurred while scanning.';
+        const errorMessage = 'An error occurred while scanning: ' + (errorObj.message || 'Unknown error');
         setScanError(errorMessage);
         toast({
             variant: 'destructive',
@@ -142,15 +146,21 @@ export default function ScanPage() {
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
-      setScanError(null);
-      setScannedStudent(null);
-      try {
-        const result = await QrScanner.scanImage(file, { returnDetailedScanResult: true });
-        processQrData(result.data);
-      } catch (error) {
-        handleError(error as Error);
+    if (!e.target.files || e.target.files.length === 0) {
+      return;
+    }
+    const file = e.target.files[0];
+    setScanError(null);
+    setScannedStudent(null);
+    try {
+      const result = await QrScanner.scanImage(file, { returnDetailedScanResult: false });
+      processQrData(result);
+    } catch (error) {
+      const message = (error as Error)?.message || 'Unknown error';
+      if (message.includes('No QR code found')) {
+        handleError(new Error('No QR code could be found in the uploaded image.'));
+      } else {
+        handleError(new Error('Could not decode QR code. The file might be corrupted or in an unsupported format.'));
       }
     }
   };
@@ -240,5 +250,3 @@ export default function ScanPage() {
     </div>
   );
 }
-
-    
