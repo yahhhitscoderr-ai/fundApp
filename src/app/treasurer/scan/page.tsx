@@ -24,6 +24,8 @@ const paymentSchema = z.object({
   amount: z.coerce.number().min(0.01, 'Amount must be greater than 0.'),
 });
 
+type ScannedData = Student & { amount: number };
+
 export default function ScanPage() {
   const { treasurerInfo } = useTreasurer();
   const [transactions, setTransactions] = useLocalStorage<Transaction[]>('transactions', []);
@@ -31,6 +33,8 @@ export default function ScanPage() {
   const { toast } = useToast();
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isSelfPaymentOpen, setIsSelfPaymentOpen] = useState(false);
+  const [scannedData, setScannedData] = useState<ScannedData | null>(null);
+  const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
 
   const paymentForm = useForm<z.infer<typeof paymentSchema>>({
     resolver: zodResolver(paymentSchema),
@@ -43,10 +47,10 @@ export default function ScanPage() {
         return;
      }
      try {
-      // The amount is now encoded in the QR code
-      const studentData = JSON.parse(result) as Student & { amount: number };
+      const studentData = JSON.parse(result) as ScannedData;
       if (studentData && studentData.name && studentData.id && studentData.amount) {
-        handleRecordPayment({ amount: studentData.amount }, { name: studentData.name, id: studentData.id });
+        setScannedData(studentData);
+        setIsConfirmationOpen(true);
       } else {
         throw new Error('QR code is missing required information (name, id, or amount).');
       }
@@ -90,8 +94,11 @@ export default function ScanPage() {
      }
   };
   
-  const handleRecordPayment = (data: z.infer<typeof paymentSchema>, student: Student) => {
-    if (!student || !treasurerInfo?.name) return;
+  const handleRecordPayment = () => {
+    if (!scannedData || !treasurerInfo?.name) return;
+
+    const student = { name: scannedData.name, id: scannedData.id };
+    const data = { amount: scannedData.amount };
 
     const today = new Date();
     const existingTransactionToday = transactions.find(t => 
@@ -130,6 +137,10 @@ export default function ScanPage() {
     resetFlow();
   };
 
+  const handleConfirmPayment = () => {
+    handleRecordPayment();
+  }
+
   const handleSelfPaymentSubmit = async (data: z.infer<typeof paymentSchema>) => {
     if (!treasurerInfo || !treasurerInfo.name) {
       if(!treasurerInfo?.name) {
@@ -146,14 +157,17 @@ export default function ScanPage() {
       return;
     }
 
-    const selfAsStudent: Student = { name: treasurerInfo.name, id: treasurerInfo.id };
-    
-    handleRecordPayment({ amount: data.amount }, selfAsStudent);
+    const selfAsStudent: ScannedData = { name: treasurerInfo.name, id: treasurerInfo.id, amount: data.amount };
+    setScannedData(selfAsStudent);
+    // For self-payment, we can directly record it, but for consistency let's show the confirmation too.
+    setIsConfirmationOpen(true);
     setIsSelfPaymentOpen(false);
   }
 
   const resetFlow = () => {
     setScanError(null);
+    setScannedData(null);
+    setIsConfirmationOpen(false);
     paymentForm.reset({ amount: '' as any });
   };
   
@@ -217,7 +231,7 @@ export default function ScanPage() {
                         )}
                       />
                       <DialogFooter>
-                        <Button type="submit">Record Payment</Button>
+                        <Button type="submit">Continue</Button>
                       </DialogFooter>
                     </form>
                   </Form>
@@ -255,6 +269,36 @@ export default function ScanPage() {
             )}
           </div>
           <p className="text-sm text-center text-muted-foreground mt-2">Looking for a QR code...</p>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isConfirmationOpen} onOpenChange={(open) => { if (!open) resetFlow(); else setIsConfirmationOpen(true);}}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm Payment</DialogTitle>
+            <DialogDescription>
+              Please review the payment details below before recording the transaction.
+            </DialogDescription>
+          </DialogHeader>
+          {scannedData && (
+            <div className="mt-4 space-y-4">
+               <div className="flex flex-col space-y-1 text-center bg-muted/50 p-4 rounded-md">
+                 <span className="text-3xl font-bold text-primary">₱{scannedData.amount.toFixed(2)}</span>
+                 <span className="font-semibold text-lg">{scannedData.name}</span>
+                 <span className="text-sm text-muted-foreground">{scannedData.id}</span>
+              </div>
+               <p className="text-sm text-muted-foreground">
+                This payment will be recorded by <span className="font-medium">{treasurerInfo?.name}</span>.
+              </p>
+            </div>
+          )}
+          <DialogFooter className="mt-4">
+             <Button variant="ghost" onClick={resetFlow}>Cancel</Button>
+            <Button onClick={handleConfirmPayment}>
+              <CheckCircle className="mr-2 h-4 w-4" />
+              Confirm Payment
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
