@@ -22,7 +22,7 @@ export function TreasurerHeader() {
   
   const navItems = [
     { href: '/treasurer/scan', label: 'Scan', icon: ScanLine },
-    { href:- '/treasurer/history', label: 'History', icon: History },
+    { href: '/treasurer/history', label: 'History', icon: History },
   ];
 
   return (
