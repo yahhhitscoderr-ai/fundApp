@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -21,7 +22,7 @@ export function TreasurerHeader() {
   
   const navItems = [
     { href: '/treasurer/scan', label: 'Scan', icon: ScanLine },
-    { href: '/treasurer/history', label: 'History', icon: History },
+    { href:- '/treasurer/history', label: 'History', icon: History },
   ];
 
   return (
@@ -54,8 +55,8 @@ export function TreasurerHeader() {
         <div className="flex flex-1 items-center justify-end space-x-4">
           <Button variant="ghost" size="sm" asChild>
             <Link href="/" onClick={handleLogout}>
-              <LogOut className="mr-2 h-4 w-4" />
-              Change Treasurer
+              <LogOut className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Change Treasurer</span>
             </Link>
           </Button>
         </div>
