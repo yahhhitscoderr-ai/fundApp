@@ -11,12 +11,12 @@ import type { Student } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { ArrowLeft, QrCode, User, Save, Edit, Download } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog';
+import { ArrowLeft, QrCode, User, Save, Edit, Download, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PageHeader } from '@/components/page-header';
+import { Input } from '@/components/ui/input';
 
 const studentSchema = z.object({
   name: z.string().min(1, { message: 'Full name is required.' }),
@@ -84,10 +84,10 @@ export default function StudentPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900 justify-center">
+    <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
        <main className="flex-1 flex flex-col items-center p-4 w-full">
         <div className="w-full max-w-md">
-          <div className="flex items-center mb-4">
+          <div className="flex items-center">
             <Button variant="ghost" size="icon" asChild>
               <Link href="/">
                 <ArrowLeft />
@@ -177,6 +177,10 @@ export default function StudentPage() {
                             <p className="font-bold text-lg">{studentInfo.name}</p>
                             <p className="text-xs text-muted-foreground">{studentInfo.id}</p>
                         </div>
+                         <Button onClick={handleDownload} className="mt-4 w-full">
+                          <Download className="mr-2 h-4 w-4" />
+                          Download QR
+                        </Button>
                     </div>
                 </DialogContent>
               </Dialog>
