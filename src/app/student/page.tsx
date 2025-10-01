@@ -31,7 +31,11 @@ export default function StudentPage() {
 
   useEffect(() => {
     setIsClient(true);
-    setIsEditing(!studentInfo);
+    if (studentInfo) {
+      setIsEditing(false);
+    } else {
+      setIsEditing(true);
+    }
   }, [studentInfo]);
 
   const form = useForm<z.infer<typeof studentSchema>>({
@@ -80,17 +84,16 @@ export default function StudentPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="absolute top-2 left-4">
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/">
-            <ArrowLeft />
-            <span className="sr-only">Back to home</span>
-          </Link>
-        </Button>
-      </div>
-
-      <main className="flex-1 flex flex-col items-center justify-center p-4 text-center">
+       <main className="flex-1 flex flex-col items-center justify-center p-4 text-center">
         <div className="w-full max-w-md">
+           <div className="flex items-center mb-6">
+            <Button variant="ghost" size="icon" asChild>
+              <Link href="/">
+                <ArrowLeft />
+                <span className="sr-only">Back to home</span>
+              </Link>
+            </Button>
+          </div>
           <PageHeader
             title="Student Mode"
             description="Manage your student information and generate your payment QR code."
