@@ -91,6 +91,18 @@ export default function ScanPage() {
   const handleRecordPayment = (data: z.infer<typeof paymentSchema>, student: Student) => {
     if (!student || !treasurerInfo?.name) return;
 
+    const existingTransaction = transactions.find(t => t.studentId === student.id);
+    if (existingTransaction) {
+        toast({
+            variant: "destructive",
+            title: "Duplicate Payment",
+            description: `${student.name} has already made a payment.`,
+            icon: <XCircle className="h-5 w-5 text-white" />,
+        });
+        resetFlow();
+        return;
+    }
+
     const amountAsNumber = Number(data.amount);
 
     const newTransaction: Transaction = {
