@@ -17,7 +17,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Receipt, Camera, XCircle, CheckCircle, Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { QrScanner } from '@yudiel/react-qr-scanner';
+import { Scanner } from '@yudiel/react-qr-scanner';
 
 
 const paymentSchema = z.object({
@@ -139,7 +139,7 @@ export default function ScanPage() {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
       try {
-        const decodedText = await QrScanner.scanImage(file, { returnDetailedScanResult: true });
+        const decodedText = await Scanner.scanImage(file, { returnDetailedScanResult: true });
         handleDecode(decodedText);
       } catch (error) {
         handleError(new Error("No QR code found in the image."));
@@ -217,7 +217,7 @@ export default function ScanPage() {
           </DialogHeader>
           <div className="mt-4 rounded-lg overflow-hidden aspect-video">
             {isScannerOpen && (
-              <QrScanner
+              <Scanner
                   onDecode={(result) => handleDecode({ data: result })}
                   onError={handleError}
                   constraints={{ facingMode: 'environment' }}
