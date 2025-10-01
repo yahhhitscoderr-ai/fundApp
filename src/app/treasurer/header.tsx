@@ -34,7 +34,7 @@ export function TreasurerHeader() {
           <span className="font-bold font-headline hidden sm:inline-block">FundScan</span>
         </Link>
         
-        <nav className="flex items-center space-x-2 lg:space-x-4">
+        <nav className="flex items-center">
           {navItems.map(item => {
             const isActive = pathname.startsWith(item.href);
             return (
