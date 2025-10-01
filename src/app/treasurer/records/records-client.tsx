@@ -34,16 +34,7 @@ export function RecordsClient() {
   }
 
   return (
-    <Card className="max-w-4xl mx-auto">
-      <CardHeader>
-        <CardTitle>
-          Last Transaction Details
-        </CardTitle>
-        <CardDescription>
-          Showing the most recently recorded payment.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <div className="max-w-4xl mx-auto border rounded-lg">
         <div className="overflow-x-auto">
         <Table>
           <TableHeader>
@@ -68,7 +59,6 @@ export function RecordsClient() {
           </TableBody>
         </Table>
         </div>
-      </CardContent>
-    </Card>
+    </div>
   );
 }
