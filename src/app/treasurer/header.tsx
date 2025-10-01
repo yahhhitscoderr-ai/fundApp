@@ -41,7 +41,8 @@ export function TreasurerHeader() {
               <Button key={item.href} variant="ghost" asChild size="sm"
                 className={cn(
                   'text-sm font-medium transition-colors hover:text-primary h-8',
-                  isActive ? 'text-primary' : 'text-muted-foreground'
+                  isActive ? 'text-primary' : 'text-muted-foreground',
+                  'hover:bg-transparent focus:bg-transparent'
                 )}
               >
                 <Link href={item.href}>
