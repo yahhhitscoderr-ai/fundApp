@@ -144,8 +144,8 @@ export default function ScanPage() {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
       try {
-        const result = await QrScanner.scanImage(file, { returnDetailedScanResult: false });
-        handleDecode(result);
+        const result = await QrScanner.scanImage(file, { returnDetailedScanResult: true });
+        handleDecode(result.data);
       } catch (error) {
         handleError(error as Error);
       }
