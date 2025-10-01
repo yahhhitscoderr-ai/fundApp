@@ -38,7 +38,7 @@ export function TreasurerHeader() {
           {navItems.map(item => {
             const isActive = pathname.startsWith(item.href);
             return (
-              <Button key={item.href} variant="ghost" asChild
+              <Button key={item.href} variant="ghost" asChild size="sm"
                 className={cn(
                   'text-sm font-medium transition-colors hover:text-primary',
                   isActive ? 'text-primary' : 'text-muted-foreground'
