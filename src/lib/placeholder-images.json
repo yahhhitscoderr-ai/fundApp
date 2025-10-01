@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "Abstract blue and teal background",
+      "imageUrl": "https://images.unsplash.com/photo-1644088379091-d574269d422f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxhYnN0cmFjdCUyMHRlY2h8ZW58MHx8fHwxNzU5MjE3OTQxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract tech"
+    },
+    {
+      "id": "student-icon",
+      "description": "Icon representing a student",
+      "imageUrl": "https://images.unsplash.com/photo-1561065533-316e3142d586?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzdHVkZW50JTIwcGVyc29ufGVufDB8fHx8MTc1OTIyNjEwM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "student person"
+    },
+    {
+      "id": "treasurer-icon",
+      "description": "Icon representing a treasurer",
+      "imageUrl": "https://images.unsplash.com/photo-1556155092-8707de31f9c4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwcm9mZXNzaW9uYWwlMjBtb25leXxlbnwwfHx8fDE3NTkzMTAyODN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "professional money"
+    }
+  ]
 }
