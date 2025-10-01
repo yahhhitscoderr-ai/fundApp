@@ -18,6 +18,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Receipt, Camera, XCircle, CheckCircle, Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Scanner } from '@yudiel/react-qr-scanner';
+import QrScanner from 'qr-scanner';
 
 
 const paymentSchema = z.object({
@@ -42,7 +43,6 @@ export default function ScanPage() {
      try {
       const student = JSON.parse(result) as Student;
       if (student && student.name && student.id) {
-        setScannedStudent(student);
         const amount = paymentForm.getValues('amount');
         if (!amount || amount <= 0) {
           toast({
@@ -68,11 +68,11 @@ export default function ScanPage() {
     }
   }
 
-  const handleDecode = (result: any) => {
+  const handleDecode = (result: string) => {
     setIsScannerOpen(false);
     setScanError(null);
     setScannedStudent(null);
-    processQrData(result.data);
+    processQrData(result);
   };
   
   const handleError = (error: Error) => {
@@ -85,8 +85,12 @@ export default function ScanPage() {
       });
       setIsScannerOpen(false);
      } else if(error.name !== "NotFoundError") {
-      console.info(error);
-      setScanError('An error occurred while scanning.');
+        setScanError(error.message || 'An error occurred while scanning.');
+        toast({
+            variant: 'destructive',
+            title: 'Scan Error',
+            description: error.message || 'An error occurred while scanning.',
+        });
      }
   };
   
@@ -139,10 +143,10 @@ export default function ScanPage() {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
       try {
-        const decodedText = await Scanner.scanImage(file, { returnDetailedScanResult: true });
-        handleDecode(decodedText);
-      } catch (error) {
-        handleError(new Error("No QR code found in the image."));
+        const result = await QrScanner.scanImage(file, { returnDetailedScanResult: true });
+        handleDecode(result.data);
+      } catch (error: any) {
+        handleError(error);
       }
     }
   };
@@ -218,7 +222,7 @@ export default function ScanPage() {
           <div className="mt-4 rounded-lg overflow-hidden aspect-video">
             {isScannerOpen && (
               <Scanner
-                  onDecode={(result) => handleDecode({ data: result })}
+                  onDecode={(result) => handleDecode(result)}
                   onError={handleError}
                   constraints={{ facingMode: 'environment' }}
                   videoStyle={{ objectFit: 'cover', width: '100%', height: '100%' }}
