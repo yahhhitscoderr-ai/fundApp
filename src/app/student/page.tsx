@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -12,7 +12,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { ArrowLeft, QrCode, User, Save, Edit } from 'lucide-react';
+import { ArrowLeft, QrCode, User, Save, Edit, Download } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PageHeader } from '@/components/page-header';
@@ -26,6 +26,7 @@ export default function StudentPage() {
   const [studentInfo, setStudentInfo] = useLocalStorage<Student | null>('student-info', null);
   const [isEditing, setIsEditing] = useState(!studentInfo);
   const [isQrDialogOpen, setIsQrDialogOpen] = useState(false);
+  const qrImageRef = useRef<HTMLImageElement>(null);
 
   const form = useForm<z.infer<typeof studentSchema>>({
     resolver: zodResolver(studentSchema),
@@ -39,6 +40,25 @@ export default function StudentPage() {
   
   const qrData = studentInfo ? encodeURIComponent(JSON.stringify({ name: studentInfo.name, id: studentInfo.id })) : '';
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${qrData}&qzone=1&margin=0`;
+
+  const handleDownload = async () => {
+    if (!qrUrl) return;
+    try {
+      const response = await fetch(qrUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      const safeName = studentInfo?.name.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'student';
+      link.setAttribute('download', `fundscan_qr_${safeName}.png`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Failed to download QR code", error);
+    }
+  };
 
   return (
     <div className="container mx-auto max-w-2xl py-8 px-4">
@@ -122,15 +142,20 @@ export default function StudentPage() {
               <DialogHeader>
                 <DialogTitle>Your Payment QR Code</DialogTitle>
                 <DialogDescription>
-                  Let the treasurer scan this code to record your payment. This code regenerates each time you open it for security.
+                  Let the treasurer scan this code to record your payment. This is your permanent QR code.
                 </DialogDescription>
               </DialogHeader>
               <div className="mt-4 flex justify-center p-4 bg-white rounded-lg">
-                {qrUrl && <Image src={qrUrl} alt="Student QR Code" width={250} height={250} />}
+                {qrUrl && <Image ref={qrImageRef} src={qrUrl} alt="Student QR Code" width={250} height={250} crossOrigin="anonymous" />}
               </div>
               <div className="text-center mt-2">
                 <p className="font-bold">{studentInfo.name}</p>
                 <p className="text-sm text-muted-foreground">{studentInfo.id}</p>
+              </div>
+               <div className="mt-4">
+                <Button onClick={handleDownload} className="w-full">
+                  <Download className="mr-2 h-4 w-4" /> Download QR Code
+                </Button>
               </div>
             </DialogContent>
           </Dialog>
