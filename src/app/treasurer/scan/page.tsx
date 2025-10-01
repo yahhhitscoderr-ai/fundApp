@@ -33,7 +33,7 @@ export default function ScanPage() {
 
   const paymentForm = useForm<z.infer<typeof paymentSchema>>({
     resolver: zodResolver(paymentSchema),
-    defaultValues: { amount: undefined },
+    defaultValues: { amount: '' as any },
   });
   
   const processQrData = (result: string | null) => {
@@ -136,7 +136,7 @@ export default function ScanPage() {
 
   const resetFlow = () => {
     setScanError(null);
-    paymentForm.reset({ amount: undefined });
+    paymentForm.reset({ amount: '' as any });
   };
   
   const onScannerOpen = async () => {
