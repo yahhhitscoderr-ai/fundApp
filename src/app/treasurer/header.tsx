@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 import { Logo } from '@/components/logo';
-import { ScanLine, History, LogOut } from 'lucide-react';
+import { ScanLine, History, LogOut, BookUser } from 'lucide-react';
 import { useTreasurer } from './treasurer-provider';
 
 export function TreasurerHeader() {
@@ -23,6 +23,7 @@ export function TreasurerHeader() {
   const navItems = [
     { href: '/treasurer/scan', label: 'Scan', icon: ScanLine },
     { href: '/treasurer/history', label: 'History', icon: History },
+    { href: '/treasurer/records', label: 'Records', icon: BookUser },
   ];
 
   return (
@@ -35,7 +36,7 @@ export function TreasurerHeader() {
         
         <nav className="flex items-center space-x-2 lg:space-x-4">
           {navItems.map(item => {
-            const isActive = pathname === item.href;
+            const isActive = pathname.startsWith(item.href);
             return (
               <Button key={item.href} variant="ghost" asChild
                 className={cn(
