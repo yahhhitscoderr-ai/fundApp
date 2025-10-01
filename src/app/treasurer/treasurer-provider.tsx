@@ -1,3 +1,4 @@
+
 "use client";
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
@@ -36,6 +37,8 @@ export function TreasurerProvider({ children }: { children: ReactNode }) {
     setIsClient(true);
     if (treasurerName === null) {
       setIsNameDialogOpen(true);
+    } else {
+      setIsNameDialogOpen(false);
     }
   }, [treasurerName]);
 
