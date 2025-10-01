@@ -18,6 +18,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { XCircle, CheckCircle, ScanLine, UserPlus, ArrowRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Scanner } from '@yudiel/react-qr-scanner';
+import { isSameDay } from 'date-fns';
 
 const paymentSchema = z.object({
   amount: z.coerce.number().min(0.01, 'Amount must be greater than 0.'),
@@ -92,12 +93,16 @@ export default function ScanPage() {
   const handleRecordPayment = (data: z.infer<typeof paymentSchema>, student: Student) => {
     if (!student || !treasurerInfo?.name) return;
 
-    const existingTransaction = transactions.find(t => t.studentId === student.id);
-    if (existingTransaction) {
+    const today = new Date();
+    const existingTransactionToday = transactions.find(t => 
+      t.studentId === student.id && isSameDay(new Date(t.date), today)
+    );
+
+    if (existingTransactionToday) {
         toast({
             variant: "destructive",
-            title: "Duplicate Payment",
-            description: `${student.name} has already made a payment.`,
+            title: "Duplicate Payment Today",
+            description: `${student.name} has already made a payment today.`,
             icon: <XCircle className="h-5 w-5 text-white" />,
         });
         resetFlow();
@@ -256,5 +261,3 @@ export default function ScanPage() {
     </div>
   );
 }
-
-    
