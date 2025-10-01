@@ -68,7 +68,7 @@ export function RecordsClient() {
             title="Last Transaction Details"
             description="Showing the most recently recorded payment."
         >
-            <Button onClick={exportToCSV} disabled={!lastTransaction}>
+            <Button onClick={exportToCSV} disabled={!lastTransaction} variant="outline">
                 <Download className="mr-2 h-4 w-4" />
                 Export CSV
             </Button>
