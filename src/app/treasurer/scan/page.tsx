@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Receipt, Camera, XCircle, CheckCircle } from 'lucide-react';
+import { Receipt, Camera, XCircle, CheckCircle, Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Scanner } from '@yudiel/react-qr-scanner';
 
@@ -31,32 +31,47 @@ export default function ScanPage() {
   const [scanError, setScanError] = useState<string | null>(null);
   const { toast } = useToast();
   const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const paymentForm = useForm<z.infer<typeof paymentSchema>>({
     resolver: zodResolver(paymentSchema),
   });
+  
+  const processQrData = (result: string) => {
+     try {
+      const student = JSON.parse(result) as Student;
+      if (student && student.name && student.id) {
+        setScannedStudent(student);
+        const amount = paymentForm.getValues('amount');
+        if (!amount || amount <= 0) {
+          toast({
+            variant: 'destructive',
+            title: 'Invalid Amount',
+            description: 'Please enter a valid payment amount before scanning.',
+          });
+          return;
+        }
+        handleRecordPayment({ amount }, student);
+      } else {
+        throw new Error('Invalid QR code format.');
+      }
+    } catch (error) {
+      const errorMessage = 'Invalid or corrupted QR code data. Please ask the student to regenerate their code or use a valid file.';
+      setScanError(errorMessage);
+      toast({
+        variant: 'destructive',
+        title: 'Scan Error',
+        description: errorMessage,
+      });
+      resetFlow();
+    }
+  }
 
   const handleDecode = (result: string) => {
     setIsScannerOpen(false);
     setScanError(null);
     setScannedStudent(null);
-    try {
-      const student = JSON.parse(result) as Student;
-      if (student && student.name && student.id) {
-        setScannedStudent(student);
-        handleRecordPayment(paymentForm.getValues(), student);
-      } else {
-        throw new Error('Invalid QR code format.');
-      }
-    } catch (error) {
-      setScanError('Invalid or corrupted QR code data. Please ask the student to regenerate their code.');
-      toast({
-        variant: 'destructive',
-        title: 'Scan Error',
-        description: 'Invalid or corrupted QR code data. Please ask the student to regenerate their code.',
-      });
-      resetFlow();
-    }
+    processQrData(result);
   };
   
   const handleError = (error: Error) => {
@@ -101,18 +116,29 @@ export default function ScanPage() {
     setScannedStudent(null);
     setScanError(null);
     paymentForm.reset({ amount: undefined });
+    if(fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
   
-  const onScannerOpen = (data: z.infer<typeof paymentSchema>) => {
+  const onScannerOpen = async () => {
+    const isValid = await paymentForm.trigger("amount");
+    if (!isValid) return;
     setScanError(null);
     setIsScannerOpen(true);
   }
+
+  const handleFileUploadClick = async () => {
+    const isValid = await paymentForm.trigger("amount");
+    if (!isValid) return;
+    fileInputRef.current?.click();
+  };
 
   return (
     <div className="space-y-8">
       <PageHeader
         title="Scan & Record Payment"
-        description="Enter the amount and scan a student's QR code to record the payment."
+        description="Enter the amount, then scan or upload a student's QR code to record the payment."
       />
       
       <Card>
@@ -123,7 +149,7 @@ export default function ScanPage() {
         </CardHeader>
         <CardContent>
            <Form {...paymentForm}>
-              <form onSubmit={paymentForm.handleSubmit(onScannerOpen)} className="space-y-4">
+              <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
                 <FormField
                   control={paymentForm.control}
                   name="amount"
@@ -140,9 +166,40 @@ export default function ScanPage() {
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full">
-                  <Camera className="mr-2 h-4 w-4" /> Scan QR Code
-                </Button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <Button type="button" onClick={onScannerOpen}>
+                    <Camera className="mr-2 h-4 w-4" /> Scan with Camera
+                  </Button>
+                   <Button type="button" variant="outline" onClick={handleFileUploadClick}>
+                    <Upload className="mr-2 h-4 w-4" /> Upload QR Code
+                  </Button>
+                  <Scanner
+                    onDecode={handleDecode}
+                    onError={() => {}} // Errors are handled by the component
+                    paused={true} // This is just for the file decoding feature
+                    styles={{
+                        container: { display: 'none' },
+                    }}
+                    options={{
+                        decode: {
+                            multi: false,
+                        },
+                    }}
+                    />
+                    <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={(e) => {
+                            if (e.target.files && e.target.files.length > 0) {
+                                Scanner.scanImage(e.target.files[0])
+                                    .then(handleDecode)
+                                    .catch(e => handleError(new Error("No QR code found in the image.")));
+                            }
+                        }}
+                        accept="image/*"
+                        className="hidden"
+                    />
+                </div>
               </form>
             </Form>
 
@@ -181,3 +238,4 @@ export default function ScanPage() {
     </div>
   );
 }
+
