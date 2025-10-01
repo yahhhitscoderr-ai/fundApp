@@ -84,10 +84,10 @@ export default function StudentPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900 justify-center">
        <main className="flex-1 flex flex-col items-center p-4 w-full">
         <div className="w-full max-w-md">
-          <div className="flex items-center">
+          <div className="flex items-center mb-4">
             <Button variant="ghost" size="icon" asChild>
               <Link href="/">
                 <ArrowLeft />
@@ -162,22 +162,22 @@ export default function StudentPage() {
                     <QrCode className="mr-2 h-6 w-6" /> Show QR Code
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="p-0 max-w-xs w-full sm:rounded-2xl">
-                    <div className="p-6 text-center">
-                        <DialogHeader className="mb-2">
+                <DialogContent className="sm:rounded-2xl p-0 max-w-xs w-full">
+                    <div className="p-8 text-center flex flex-col items-center">
+                        <DialogHeader className="mb-4">
                             <DialogTitle className="text-xl font-bold">Your QR Code</DialogTitle>
                             <DialogDescription className="text-sm">
                             Show this to the treasurer.
                             </DialogDescription>
                         </DialogHeader>
-                        <div className="mt-4 flex justify-center p-2 bg-white rounded-lg shadow-inner">
-                            {qrUrl && <Image ref={qrImageRef} src={qrUrl} alt="Student QR Code" width={150} height={150} crossOrigin="anonymous" />}
+                        <div className="mt-2 p-2 bg-white rounded-xl">
+                            {qrUrl && <Image ref={qrImageRef} src={qrUrl} alt="Student QR Code" width={200} height={200} crossOrigin="anonymous" className="rounded-md" />}
                         </div>
-                        <div className="text-center mt-3">
+                        <div className="text-center mt-6">
                             <p className="font-bold text-lg">{studentInfo.name}</p>
-                            <p className="text-xs text-muted-foreground">{studentInfo.id}</p>
+                            <p className="text-sm text-muted-foreground">{studentInfo.id}</p>
                         </div>
-                         <Button onClick={handleDownload} className="mt-4 w-full">
+                         <Button onClick={handleDownload} className="mt-8 w-full">
                           <Download className="mr-2 h-4 w-4" />
                           Download QR
                         </Button>
